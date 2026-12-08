@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ambiente de Dados DIMAM</title>
+<style>
+:root{--ink:#1F2A37;--deep:#0F4C5C;--teal:#1B7F8C;--green:#12A679;--red:#D9482B;--yellow:#E9A820;--blue:#2E4BC6;--gray:#6B7280;--tint:#EAF3F3;--line:#D5E1E1;--bg:#F7FAFA}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column;overflow:hidden;font-size:15px;line-height:1.45}
+h1,h2,h3{font-family:Cambria,Georgia,serif;margin:0;color:var(--deep)}
+header{background:var(--deep);color:#fff;padding:14px 28px 0}
+header .top{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+header h1{color:#fff;font-size:24px}
+header .sub{color:#CFE3E6;font-size:13.5px}
+nav{display:flex;gap:4px;margin-top:12px;flex-wrap:wrap}
+nav button{font:inherit;font-size:14px;font-weight:600;color:#CFE3E6;background:transparent;border:0;padding:9px 16px;border-radius:8px 8px 0 0;cursor:pointer}
+nav button:hover{background:rgba(255,255,255,.1)}
+nav button[aria-selected="true"]{background:var(--bg);color:var(--deep)}
+nav button:focus-visible{outline:2px solid var(--yellow);outline-offset:-2px}
+main{flex:1;min-height:0;padding:18px 28px 10px}
+section{display:none;height:100%;overflow:auto}
+section.on{display:flex;flex-direction:column;gap:14px}
+footer{padding:6px 28px 10px;font-size:12px;color:var(--gray)}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.t-tec{background:#DDF0F2;color:#0F4C5C}.t-con{background:#FBE3DC;color:#8A2A15}.t-int{background:#FCEFCB;color:#6B4A00}.t-open{background:#E3E8FB;color:#1E3394}.t-sug{background:#DDF4EA;color:#0A6045}
+.lead{font-size:14px;color:var(--gray);margin:0}
+
+/* estrutura */
+.estr{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;flex:1;min-height:0}
+.estr .fig{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;min-height:0}
+.estr svg{width:100%;height:100%}
+.node{cursor:pointer}
+.node rect{transition:stroke-width .12s}
+.node:hover rect,.node:focus rect{stroke:var(--ink);stroke-width:2}
+.node.sel rect{stroke:var(--yellow);stroke-width:4}
+.node:focus{outline:none}
+.node text{pointer-events:none;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.nt{font-size:15px;font-weight:700}.ns{font-size:12px}
+.det{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;overflow:auto}
+.det h2{font-size:21px;margin-bottom:4px}
+.det .kind{font-size:12.5px;color:var(--gray);margin-bottom:10px}
+.det h3{font-size:14px;margin:12px 0 4px;font-family:inherit;font-weight:700;color:var(--teal)}
+.det ul{margin:0;padding-left:18px}.det li{margin:3px 0}
+.det .conf{background:#F3F5FE;border-radius:10px;padding:8px 12px;margin-top:12px}
+.det .conf h3{color:var(--blue);margin-top:0}
+
+/* equipes */
+.obj{background:var(--deep);color:#fff;border-radius:12px;padding:12px 18px;font-size:15px}
+.obj b{color:var(--yellow)}
+.eq{display:grid;grid-template-columns:1fr .72fr 1fr;gap:16px;flex:1;min-height:0}
+.col{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto;display:flex;flex-direction:column}
+.col .hd{padding:10px 16px;color:#fff;font-weight:700;font-size:16px}
+.col .bd{padding:10px 16px 14px}
+.col h3{font-size:13px;font-family:inherit;text-transform:none;color:var(--gray);margin:10px 0 3px;font-weight:700}
+.col ul{margin:0;padding-left:18px}.col li{margin:2px 0;font-size:14px}
+.axes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.axes div{background:var(--tint);border-radius:10px;padding:8px 12px;font-size:13.5px}
+.axes b{display:block;color:var(--deep)}
+
+/* cronograma */
+.gantt{display:grid;grid-template-columns:max-content repeat(7,1fr);background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 12px 8px;column-gap:0;row-gap:1px;font-size:12.5px;flex:1;min-height:0;align-content:start;overflow:auto}
+.gantt .h{font-weight:700;color:var(--deep);text-align:center;padding:4px 2px;border-bottom:2px solid var(--line);font-size:12.5px}
+.gantt .h small{display:block;font-weight:400;color:var(--gray);font-size:11px}
+.gantt .grp{grid-column:1/-1;font-weight:700;font-size:13px;padding:4px 0 0;color:var(--deep)}
+.gantt .lb{padding:1px 14px 1px 0;align-self:center;white-space:nowrap}
+.gantt .bar{border-radius:5px;height:15px;align-self:center;margin:0 2px}
+.gantt .mk{align-self:center;justify-self:center;width:13px;height:13px;transform:rotate(45deg);border-radius:2px}
+.gantt{position:relative}
+.gantt button.lb{font:inherit;text-align:left;background:none;border:0;color:inherit;cursor:pointer;border-radius:5px}
+.gantt button.lb:hover{background:var(--tint)}
+.gantt .it{cursor:pointer}
+.gantt.focus .it,.gantt.focus .lb{opacity:.28}
+.gantt.focus .sel,.gantt.focus .pre,.gantt.focus .pos{opacity:1}
+.gantt .it.sel{box-shadow:0 0 0 3px var(--ink)}
+.gantt .it.pre{box-shadow:0 0 0 3px var(--blue)}
+.gantt .it.pos{box-shadow:0 0 0 3px var(--green)}
+.gantt .lb.sel{font-weight:700}
+.gantt .lb.pre{color:var(--blue);font-weight:600}
+.gantt .lb.pos{color:#0A7A58;font-weight:600}
+.pop{position:absolute;width:320px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(15,76,92,.22);padding:12px 14px;font-size:13px;z-index:5}
+.pop h3{font-size:15.5px;margin:6px 22px 2px 0}
+.pop .pp{color:var(--gray);font-size:12px}
+.pop h4{font-size:12px;margin:9px 0 2px;color:var(--teal)}
+.pop h4.hpre{color:var(--blue)}.pop h4.hpos{color:#0A7A58}
+.pop ul{margin:0;padding-left:17px}.pop li{margin:1px 0}
+.pop .x{position:absolute;top:6px;right:8px;border:0;background:none;font-size:20px;line-height:1;cursor:pointer;color:var(--gray)}
+.pop .warn{margin-top:9px;background:#FDF0D5;color:#6B4A00;border-radius:8px;padding:6px 9px;font-size:12.5px}
+.leg i.r{width:14px;height:10px;background:#fff;border-radius:4px}
+.b-tec{background:var(--teal)}.b-con{background:var(--red)}.b-int{background:var(--yellow)}
+.leg{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--gray);align-items:center}
+.leg i{display:inline-block;width:22px;height:10px;border-radius:4px;margin-right:5px;vertical-align:middle}
+.leg i.d{width:10px;height:10px;transform:rotate(45deg);border-radius:2px;margin-right:8px}
+.dates{display:flex;gap:10px;flex-wrap:wrap}
+.dates span{background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:12.5px}
+.dates b{color:var(--deep)}
+
+/* marcos */
+table{border-collapse:separate;border-spacing:0 5px;width:100%;font-size:14px}
+th{text-align:left;font-size:12.5px;color:var(--gray);padding:0 12px 2px}
+td{background:#fff;padding:8px 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+td:first-child{border-left:1px solid var(--line);border-radius:10px 0 0 10px;font-weight:700;color:var(--deep);white-space:nowrap}
+td:last-child{border-right:1px solid var(--line);border-radius:0 10px 10px 0}
+td.q{white-space:nowrap;color:var(--gray)}
+
+/* aberto */
+.open{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;flex:1;min-height:0;align-content:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.card h3{font-size:15.5px;margin:5px 0 3px}
+.card p{margin:0;font-size:13.5px}
+nav .pr{margin-left:auto;align-self:center;margin-bottom:6px;font-size:13px;font-weight:600;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:6px 12px}
+nav .pr:hover{background:rgba(255,255,255,.15)}
+.printall{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{height:auto;overflow:visible;background:#fff}
+  body{display:block}
+  header{padding:10px 16px}
+  nav,.lead{display:none}
+  main{padding:14px 0 0}
+  section.on{display:block;height:auto;overflow:visible}
+  section.on>*{margin-bottom:12px}
+  .estr{display:block}
+  .estr .fig{height:95mm;border:0;padding:0}
+  .estr #det{display:none}
+  .node.sel rect{stroke-width:0}
+  .printall{display:block;margin-top:8px}
+  .printall .det{display:inline-block;width:calc(50% - 6px);vertical-align:top;padding:10px 14px;margin:0 0 10px;overflow:visible;break-inside:avoid}
+  .printall .det:nth-child(odd){margin-right:8px}
+  .printall .det{font-size:11.5px;line-height:1.35;padding:8px 12px}
+  .printall .det h3{font-size:11.5px;margin:6px 0 2px}
+  .printall .det li{margin:1px 0}
+  .printall .det .kind{margin-bottom:4px;font-size:11px}
+  .printall .det .conf{margin-top:6px;padding:5px 10px}
+  .printall .det h2{font-size:17px}
+  .eq,.open{flex:none}
+  .col,.gantt{overflow:visible}
+  .gantt{flex:none}
+  .pop{display:none}
+  tr,.card,.col{break-inside:avoid}
+  table{font-size:12.5px;border-spacing:0 3px}
+  td{padding:5px 10px}
+  .eq{gap:8px}
+  .col li{font-size:12px}
+  .col .bd{padding:6px 10px 10px}
+}
+@media screen and (max-width:900px){body{overflow:auto}.estr,.eq,.open{grid-template-columns:1fr}.axes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>Ambiente de Dados DIMAM</h1>
+    <span class="sub">Data Space · DIMAM/SEB/MEC e Observatório de Equidade Educacional (NEES/UFAL) · piloto com Fundeb 2027 e Censo Escolar 2026 · entregas até 15 de março de 2027</span>
+  </div>
+  <nav role="tablist" aria-label="Seções">
+    <button role="tab" aria-selected="true" data-t="estrutura">1. Estrutura</button>
+    <button role="tab" aria-selected="false" data-t="equipes">2. Equipes em paralelo</button>
+    <button role="tab" aria-selected="false" data-t="cronograma">3. Cronograma</button>
+    <button role="tab" aria-selected="false" data-t="marcos">4. Marcos e verificação</button>
+    <button role="tab" aria-selected="false" data-t="aberto">5. Pontos em aberto</button>
+    <button class="pr" type="button" onclick="window.print()">Imprimir esta aba</button>
+  </nav>
+</header>
+<main>
+
+<section id="estrutura" class="on" role="tabpanel">
+  <p class="lead">Clique em cada bloco da figura para ver o que ele é, o que faz e o que ainda precisa ser confirmado.</p>
+  <div class="estr">
+    <div class="fig">
+      <svg viewBox="0 0 640 480" role="img" aria-label="Estrutura do Ambiente de Dados DIMAM">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#6B7280"/></marker></defs>
+        <rect x="30" y="84" width="580" height="300" rx="16" fill="none" stroke="#9FB4B8" stroke-width="1.5" stroke-dasharray="7 5"/>
+        <text x="46" y="104" font-size="12.5" fill="#6B7280" font-family="system-ui,sans-serif">Infraestrutura AWS</text>
+        <g stroke="#6B7280" stroke-width="1.6" fill="none">
+          <line x1="320" y1="62" x2="320" y2="104" marker-end="url(#ar)"/>
+          <line x1="260" y1="166" x2="172" y2="212" marker-end="url(#ar)"/>
+          <line x1="380" y1="166" x2="468" y2="212" marker-end="url(#ar)"/>
+          <line x1="475" y1="274" x2="475" y2="302" marker-end="url(#ar)"/>
+          <line x1="165" y1="420" x2="165" y2="279" marker-end="url(#ar)"/>
+          <line x1="475" y1="420" x2="475" y2="369" marker-end="url(#ar)"/>
+          <line x1="350" y1="245" x2="295" y2="245" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+        </g>
+        <g class="node" tabindex="0" data-k="fontes"><rect x="180" y="16" width="280" height="46" rx="9" fill="#EEF1F3" stroke="#9AA5AE"/><text class="nt" x="320" y="44" text-anchor="middle" fill="#1F2A37">Censo Escolar 2026 e Fundeb 2027</text></g>
+        <g class="node sel" tabindex="0" data-k="central"><rect x="180" y="108" width="280" height="58" rx="9" fill="#0F4C5C" stroke="#0F4C5C"/><text class="nt" x="320" y="132" text-anchor="middle" fill="#fff">Armazenamento central</text><text class="ns" x="320" y="151" text-anchor="middle" fill="#CFE3E6">Bases, indicadores e catálogo</text></g>
+        <g class="node" tabindex="0" data-k="tecnico"><rect x="40" y="216" width="250" height="58" rx="9" fill="#1B7F8C" stroke="#1B7F8C"/><text class="nt" x="165" y="240" text-anchor="middle" fill="#fff">Ambiente técnico</text><text class="ns" x="165" y="259" text-anchor="middle" fill="#DDF0F2">RStudio e JupyterLab</text></g>
+        <g class="node" tabindex="0" data-k="uso"><rect x="350" y="216" width="250" height="58" rx="9" fill="#12A679" stroke="#12A679"/><text class="nt" x="475" y="240" text-anchor="middle" fill="#fff">Ambiente de uso</text><text class="ns" x="475" y="259" text-anchor="middle" fill="#E3F7EF">Análises visuais sem programação</text></g>
+        <g class="node" tabindex="0" data-k="ia"><rect x="350" y="306" width="250" height="58" rx="9" fill="#D9482B" stroke="#D9482B"/><text class="nt" x="475" y="330" text-anchor="middle" fill="#fff">Camada de IA, servidor local</text><text class="ns" x="475" y="349" text-anchor="middle" fill="#FBE3DC">Regras da equipe conceitual</text></g>
+        <g class="node" tabindex="0" data-k="tdados"><rect x="40" y="420" width="250" height="46" rx="9" fill="#EEF1F3" stroke="#9AA5AE"/><text class="nt" x="165" y="448" text-anchor="middle" fill="#1F2A37">Analistas de dados</text></g>
+        <g class="node" tabindex="0" data-k="tuso"><rect x="350" y="420" width="250" height="46" rx="9" fill="#EEF1F3" stroke="#9AA5AE"/><text class="nt" x="475" y="441" text-anchor="middle" fill="#1F2A37" style="font-size:13.5px">Analistas de políticas e</text><text class="nt" x="475" y="458" text-anchor="middle" fill="#1F2A37" style="font-size:13.5px">programas educacionais</text></g>
+        <text x="180" y="376" font-size="11.5" fill="#6B7280" font-family="system-ui,sans-serif">Tracejado: nova análise</text>
+      </svg>
+    </div>
+    <div class="det" id="det" aria-live="polite"></div>
+    <div class="printall" id="printall"></div>
+  </div>
+</section>
+
+<section id="equipes" role="tabpanel">
+  <div class="obj"><b>Objetivo comum:</b> a DIMAM monitora a equidade e o efeito redistributivo de políticas e programas, entre municípios e dentro deles, com dados organizados, compartilhados e documentados.</div>
+  <div class="eq">
+    <div class="col"><div class="hd" style="background:var(--teal)">Desenvolvimento técnico</div><div class="bd">
+      <h3>Resultado esperado</h3><ul><li>Ambiente em funcionamento com Censo Escolar 2026 e Fundeb 2027, nos dois níveis de uso</li></ul>
+      <h3>O que constrói</h3><ul><li>Armazenamento central na AWS</li><li>Ambiente técnico com RStudio e JupyterLab</li><li>Ambiente de uso com exportação de bases e análises visuais personalizáveis</li><li>Automação dos cálculos que os times já realizam</li><li>Protótipo da camada de IA em servidor local, com modelo provisório</li></ul>
+      <h3>Rotina</h3><ul><li>Dezembro: um ponto de controle para revisão</li><li>Janeiro e fevereiro: reuniões quinzenais</li></ul>
+    </div></div>
+    <div class="col"><div class="hd" style="background:var(--yellow);color:#3A2A00">Pontos de encontro</div><div class="bd">
+      <h3>Estrutura lógica comum</h3><ul><li>Mesmos nomes, chaves e fichas nas duas frentes</li></ul>
+      <h3>Janeiro</h3><ul><li>Teste de viabilidade dos indicadores com os dados já carregados</li><li>Regras em discussão orientam o protótipo de IA</li></ul>
+      <h3>Fevereiro</h3><ul><li>Indicadores gravados no armazenamento central</li><li>Regras carregadas na camada de IA</li></ul>
+      <h3>Março</h3><ul><li>Teste com usuários e entrega conjunta no dia 15</li></ul>
+    </div></div>
+    <div class="col"><div class="hd" style="background:var(--red)">Desenvolvimento conceitual</div><div class="bd">
+      <h3>Resultado esperado</h3><ul><li>Indicadores de contexto e de efeito redistributivo definidos e documentados em ficha técnica</li></ul>
+      <h3>O que produz</h3><ul><li>Levantamento de conceitos e indicadores existentes, em educação e em outras áreas</li><li>Produto de dezembro: dicionário com nota de critérios (sugestão)</li><li>Indicadores principais, a partir das planilhas e formulários do catálogo existente</li><li>Regras da camada de IA</li></ul>
+      <h3>Rotina</h3><ul><li>Dezembro: levantamento</li><li>A partir de janeiro: discussões conceituais semanais ou quinzenais, incluindo as regras da IA</li></ul>
+    </div></div>
+  </div>
+  <div class="axes">
+    <div><b>Tipo de indicador</b>Contexto ou efeito redistributivo</div>
+    <div><b>Escala de análise</b>Intermunicipal ou intramunicipal</div>
+    <div><b>Nível de uso</b>Analistas de dados ou analistas de políticas e programas educacionais</div>
+  </div>
+</section>
+
+<section id="cronograma" role="tabpanel">
+  <div class="leg"><span><i class="b-tec"></i>Dev técnico</span><span><i class="b-con"></i>Dev conceitual</span><span><i class="b-int"></i>Integração</span><span><i class="d b-int"></i>Reunião ou marco</span><span style="margin-left:auto">Clique em uma atividade:</span><span><i class="r" style="box-shadow:0 0 0 2px var(--blue)"></i>depende de</span><span><i class="r" style="box-shadow:0 0 0 2px var(--green)"></i>alimenta</span></div>
+  <div class="gantt" id="gantt"></div>
+  <div class="dates"><span><b>1º fev:</b> resultado final da 1ª etapa do Censo Escolar 2026</span><span><b>9 fev:</b> Carnaval</span><span><b>Fim de dez (previsto):</b> estimativas do Fundeb 2027</span><span><b>15 mar:</b> entrega final</span></div>
+</section>
+
+<section id="marcos" role="tabpanel">
+  <p class="lead">Cada marco tem uma condição que permite verificar se a meta foi alcançada.</p>
+  <table>
+    <thead><tr><th>Marco</th><th>Frente</th><th>Quando</th><th>Condição de verificação</th></tr></thead>
+    <tbody>
+      <tr><td>M1. Base técnica definida</td><td><span class="tag t-tec">Técnico</span></td><td class="q">Meados de dezembro</td><td>Registro do ponto de controle com plataforma, modelo de dados e acessos aprovados</td></tr>
+      <tr><td>M2. Dicionário entregue</td><td><span class="tag t-con">Conceitual</span></td><td class="q">Fim de dezembro</td><td>Dicionário com indicadores classificados em contexto ou efeito redistributivo, e nota de critérios</td></tr>
+      <tr><td>M3. Dados no ambiente</td><td><span class="tag t-tec">Técnico</span></td><td class="q">Meados de janeiro</td><td>Censo e Fundeb consultáveis no armazenamento central, sem troca de arquivos por e-mail</td></tr>
+      <tr><td>M4. Ambientes no ar</td><td><span class="tag t-tec">Técnico</span></td><td class="q">Fim de janeiro</td><td>Usuários dos dois níveis acessam com conta própria e leem as mesmas bases</td></tr>
+      <tr><td>M5. Indicadores selecionados</td><td><span class="tag t-con">Conceitual</span></td><td class="q">Fim de janeiro</td><td>Lista priorizada e validada pela DIMAM, com ficha preliminar e teste de viabilidade</td></tr>
+      <tr><td>M6. Cálculos automatizados</td><td><span class="tag t-tec">Técnico</span></td><td class="q">Meados de fevereiro</td><td>Rotinas reproduzem os resultados que os times obtêm manualmente</td></tr>
+      <tr><td>M7. Regras da IA redigidas</td><td><span class="tag t-con">Conceitual</span></td><td class="q">Fim de fevereiro</td><td>Documento de regras aprovado pela equipe conceitual e pela DIMAM</td></tr>
+      <tr><td>M8. IA testada</td><td><span class="tag t-int">Integração</span></td><td class="q">Início de março</td><td>Conjunto de perguntas com resposta conhecida respondido conforme as regras</td></tr>
+      <tr><td>M9. Entrega integrada</td><td><span class="tag t-int">Integração</span></td><td class="q">15 de março</td><td>Indicadores visíveis nos dois ambientes, fichas finais e registro do teste com usuários</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="aberto" role="tabpanel">
+  <p class="lead">Itens que a equipe precisa decidir ou confirmar. "Sugestão" indica proposta ainda não validada.</p>
+  <div class="open">
+    <div class="card"><span class="tag t-open">A decidir</span><h3>Ferramenta de análise visual</h3><p>Define custo por usuário, gestão de contas e forma de conexão com o armazenamento central.</p></div>
+    <div class="card"><span class="tag t-open">A decidir</span><h3>Novas análises propostas pelo ambiente de uso</h3><p>Fila de propostas para a equipe técnica implementar, ou área de teste própria para esse perfil experimentar.</p></div>
+    <div class="card"><span class="tag t-sug">Sugestão</span><h3>Produto de dezembro</h3><p>Dicionário no formato das fichas e do catálogo, acompanhado de nota curta de critérios, no lugar de um relatório longo.</p></div>
+    <div class="card"><span class="tag t-open">A confirmar</span><h3>"IA ética proativa"</h3><p>Proposta: além de seguir as regras, a IA avisa por conta própria sobre limites do indicador e cuidados de interpretação. O foco recai em "enviesar" as interações para o olhar de equidade (mais do que restringir, guiar).</p></div>
+    <div class="card"><span class="tag t-open">A decidir</span><h3>Ritmo e validação</h3><p>Discussões conceituais semanais ou quinzenais, e quem valida cada marco pela DIMAM.</p></div>
+    <div class="card"><span class="tag t-open">A confirmar</span><h3>Disponibilidade dos dados</h3><p>Se a DIMAM tem acesso antecipado ao Censo 2026 e aos parâmetros do Fundeb 2027, respeitando o uso de bases públicas no ambiente externo.</p></div>
+  </div>
+</section>
+
+</main>
+<footer>Versão de trabalho para revisão da equipe · 7 de dezembro de 2026 · Arquivo único, abre sem internet.</footer>
+
+<script>
+const D={
+fontes:{t:"Fontes do piloto",k:"Entrada de dados",s:[["O que entra",["Censo Escolar 2026: matrículas por etapa, modalidade, localização e rede, no nível da escola","Fundeb 2027: contribuição de estados e municípios, complementações VAAF, VAAT e VAAR, e receita total por ente"]],["Ordem de entrada sugerida",["Dezembro: dados já publicados (Censo 2026 preliminar e tabelas do ciclo anterior, para montar a estrutura)","Janeiro: estimativas do Fundeb 2027, quando publicadas","Fevereiro: resultado final do Censo 2026"]]],c:["Se a DIMAM tem acesso antecipado a essas bases","A ordem de entrada é proposta"]},
+central:{t:"Armazenamento central",k:"Infraestrutura AWS · ponto de encontro das duas frentes",s:[["O que guarda",["Bases integradas do Censo e do Fundeb","Indicadores calculados, de contexto e de efeito redistributivo","Catálogo, fichas técnicas e processos já realizados, para reaproveitamento e reanálise"]],["Como funciona",["Tudo o que é gravado aqui aparece nos dois ambientes","Organização comum de nomes e chaves (município, rede e escola)","Acesso por conta, no lugar do envio de bases por e-mail"]]],c:["Padrão de nomes e chaves a definir no primeiro ponto de controle"]},
+tecnico:{t:"Ambiente técnico",k:"Para analistas de dados",s:[["O que oferece",["RStudio e JupyterLab, com gestão de contas e usuários","Leitura direta do armazenamento central"]],["O que se faz aqui",["Integração e tratamento das bases","Construção de indicadores novos e automação dos cálculos que os times já realizam","Gravação dos resultados de volta no armazenamento central"]]],c:["Quem usa primeiro: a equipe da UFAL, e depois os analistas de dados da DIMAM"]},
+uso:{t:"Ambiente de uso",k:"Para analistas de políticas e programas educacionais",s:[["O que oferece",["Exportação de bases de dados","Construção de análises por interface gráfica, arrastando variáveis, sem conhecimento de programação","Análises e painéis personalizáveis por cada pessoa, e não painéis fixos","Camada interna de colaboração: análises salvas e compartilhadas entre colegas dentro do ambiente","Descrição das variáveis e ficha do indicador junto do dado"]],["O que depende do ambiente técnico",["Tabelas já integradas e com nomes legíveis","Indicadores já calculados","Implementação das análises que exigem cálculo novo (seta tracejada)"]]],c:["Qual ferramenta de análise visual será usada","O que a camada interna de colaboração inclui","Como as novas análises são integradas: fila de propostas ou área de teste"]},
+ia:{t:"Camada de IA",k:"Servidor local · regras da equipe conceitual",s:[["Como funciona",["Modelo hospedado pela equipe, sem enviar perguntas a provedor externo","Responde apenas com o que está no armazenamento central, informando fonte e data","Segue regras fechadas, redigidas pela equipe conceitual"]],["Ética proativa",["Avisa sobre limites do indicador e cuidados de interpretação","Não recomenda decisões nem substitui a revisão humana"]]],c:["O sentido exato de \"ética proativa\""]},
+tdados:{t:"Analistas de dados",k:"Nível de uso 1",s:[["Quem são",["Pessoas que processam dados: integram bases, calculam e validam indicadores"]],["Onde atuam",["No ambiente técnico, lendo e gravando no armazenamento central","Recebem e implementam as propostas vindas dos analistas de políticas e programas"]]],c:[]},
+tuso:{t:"Analistas de políticas e programas educacionais",k:"Nível de uso 2",s:[["O que fazem no ambiente",["Consomem dados pré-processados","Avaliam indicadores já usados antes","Integram novas análises ou metodologias a serem testadas"]],["Onde atuam",["No ambiente de uso, por análises visuais personalizáveis e exportação de bases","Na camada de IA, por perguntas em linguagem natural"]]],c:["O caminho para testar novas metodologias sem programar"]}
+};
+const det=document.getElementById('det');
+function show(k){const d=D[k];let h='<h2>'+d.t+'</h2><div class="kind">'+d.k+'</div>';
+d.s.forEach(s=>{h+='<h3>'+s[0]+'</h3><ul>'+s[1].map(x=>'<li>'+x+'</li>').join('')+'</ul>'});
+if(d.c.length)h+='<div class="conf"><h3>A confirmar</h3><ul>'+d.c.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>';
+det.innerHTML=h;document.querySelectorAll('.node').forEach(n=>n.classList.toggle('sel',n.dataset.k===k));}
+document.querySelectorAll('.node').forEach(n=>{n.addEventListener('click',()=>show(n.dataset.k));n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(n.dataset.k)}})});
+show('central');
+const blk=k=>{const d=D[k];let h='<div class="det"><h2>'+d.t+'</h2><div class="kind">'+d.k+'</div>';
+d.s.forEach(s=>{h+='<h3>'+s[0]+'</h3><ul>'+s[1].map(x=>'<li>'+x+'</li>').join('')+'</ul>'});
+if(d.c.length)h+='<div class="conf"><h3>A confirmar</h3><ul>'+d.c.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>';
+return h+'</div>'};
+document.getElementById('printall').innerHTML=['fontes','central','tecnico','uso','ia','tdados','tuso'].map(blk).join('');
+
+document.querySelectorAll('nav button[role=tab]').forEach(b=>b.addEventListener('click',()=>{
+document.querySelectorAll('nav button[role=tab]').forEach(x=>x.setAttribute('aria-selected',x===b));
+document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));}));
+
+const cols=[["Dez","1ª quinzena"],["Dez","2ª quinzena"],["Jan","1ª quinzena"],["Jan","2ª quinzena"],["Fev","1ª quinzena"],["Fev","2ª quinzena"],["Mar","até dia 15"]];
+const A=[
+{g:"Desenvolvimento técnico"},
+{id:"t1",n:"Armazenamento central e primeira carga",f:"tec",a:1,b:2,d:[],p:["Armazenamento central na AWS","Censo e Fundeb carregados e consultáveis"]},
+{id:"t2",n:"Ambiente técnico: RStudio, JupyterLab e contas",f:"tec",a:3,b:4,d:["t1"],p:["Ambiente técnico com contas de usuário","Leitura direta do armazenamento central"]},
+{id:"t3",n:"Ambiente de uso: exportação e análises visuais",f:"tec",a:3,b:4,d:["t1"],p:["Exportação de bases de dados","Construção de análises sem programação","Camada interna de colaboração"]},
+{id:"t4",n:"Protótipo da camada de IA em servidor local",f:"tec",a:4,b:5,d:["t1","c5"],p:["Protótipo de uso da IA em desenvolvimento, com modelo ainda provisório","Escolha do modelo orientada pelas regras em discussão","Ligação da IA ao armazenamento central"]},
+{id:"t5",n:"Indicadores no armazenamento e automação de cálculos",f:"tec",a:5,b:6,d:["t2","c4"],p:["Rotinas de cálculo automatizadas","Indicadores gravados no armazenamento central"]},
+{id:"t6",n:"Ajustes e teste com usuários",f:"tec",a:7,b:7,d:["t3","t5","i4"],p:["Registro do teste com os dois perfis","Ajustes aplicados"]},
+{g:"Desenvolvimento conceitual"},
+{id:"c1",n:"C1. Levantamento conceitual e dicionário",f:"con",a:1,b:2,d:[],p:["Dicionário de conceitos e indicadores existentes","Nota de critérios do levantamento"]},
+{id:"c2",n:"C2. Discussões conceituais e seleção de indicadores",f:"con",a:3,b:4,d:["c1"],p:["Lista de indicadores selecionados, validada pela DIMAM"]},
+{id:"c3",n:"C3. Fichas preliminares",f:"con",a:4,b:4,d:["c2"],p:["Ficha técnica preliminar de cada indicador selecionado"]},
+{id:"c4",n:"C4. Indicadores principais desenvolvidos",f:"con",a:5,b:6,d:["c3","i3"],p:["Indicadores de contexto e de efeito redistributivo","Fichas técnicas finais"]},
+{id:"c5",n:"C5. Regras da camada de IA",f:"con",a:3,b:6,d:["c1"],p:["Discussão das regras iniciada em janeiro","Versão inicial das regras para orientar o protótipo","Documento de regras da IA, aprovado pela DIMAM em fevereiro"]},
+{id:"c6",n:"C6. Revisão das regras e nota metodológica",f:"con",a:7,b:7,d:["c4","c5"],p:["Regras revisadas após o teste","Nota metodológica"]},
+{g:"Integração"},
+{id:"i1",n:"Ponto de controle de revisão",f:"int",m:[1],d:["t1"],p:["Decisões registradas sobre plataforma, modelo de dados e acessos"]},
+{id:"i2",n:"Reuniões quinzenais",f:"int",m:[3,4,5,6],d:[],p:["Registro da situação das entregas e dos impedimentos"]},
+{id:"i3",n:"Teste de viabilidade dos indicadores",f:"int",a:4,b:4,d:["t1","c3"],p:["Parecer sobre quais indicadores podem ser calculados com os dados carregados"]},
+{id:"i4",n:"Regras carregadas na IA",f:"int",a:6,b:6,d:["t4","c5"],p:["IA respondendo conforme as regras da equipe conceitual"]},
+{id:"i5",n:"Entrega final",f:"int",m:[7],d:["t6","c6"],p:["Indicadores visíveis nos dois ambientes","Fichas finais e registro do teste com usuários"]}
+];
+const g=document.getElementById('gantt');const byId={};A.forEach(x=>{if(x.id){byId[x.id]=x;x.s=x.m?x.m[0]:x.a;x.e=x.m?x.m[x.m.length-1]:x.b}});
+const fn={tec:"Dev técnico",con:"Dev conceitual",int:"Integração"},ft={tec:"t-tec",con:"t-con",int:"t-int"};
+const per=x=>{const q=c=>cols[c-1][0]+", "+cols[c-1][1];return x.s===x.e?q(x.s):q(x.s)+" a "+q(x.e)};
+let h='<div class="h" style="text-align:left">Atividade</div>'+cols.map(c=>'<div class="h">'+c[0]+'<small>'+c[1]+'</small></div>').join('');
+let r=2;A.forEach(x=>{if(x.g){h+='<div class="grp" style="grid-row:'+r+'">'+x.g+'</div>'}
+else{h+='<button class="lb" data-id="'+x.id+'" style="grid-row:'+r+';grid-column:1">'+x.n+'</button>';
+if(x.m)x.m.forEach(c=>{h+='<div class="mk b-int it" data-id="'+x.id+'" style="grid-row:'+r+';grid-column:'+(c+1)+'"></div>'});
+else h+='<div class="bar b-'+x.f+' it" data-id="'+x.id+'" style="grid-row:'+r+';grid-column:'+(x.a+1)+'/'+(x.b+2)+'"></div>';}
+r++;});h+='<div class="pop" id="pop" hidden></div>';g.innerHTML=h;
+const pop=document.getElementById('pop');
+function clearSel(){g.classList.remove('focus');g.querySelectorAll('[data-id]').forEach(e=>e.classList.remove('sel','pre','pos'));pop.hidden=true}
+function pick(id){const x=byId[id],pre=x.d,pos=A.filter(y=>y.id&&y.d.includes(id)).map(y=>y.id);
+g.classList.add('focus');g.querySelectorAll('[data-id]').forEach(e=>{const k=e.dataset.id;e.classList.toggle('sel',k===id);e.classList.toggle('pre',pre.includes(k));e.classList.toggle('pos',pos.includes(k))});
+const late=pre.filter(k=>byId[k].s>x.s);
+let t='<button class="x" aria-label="Fechar">×</button><span class="tag '+ft[x.f]+'">'+fn[x.f]+'</span><h3>'+x.n+'</h3><div class="pp">'+per(x)+'</div><h4>Produtos esperados</h4><ul>'+x.p.map(v=>'<li>'+v+'</li>').join('')+'</ul>';
+if(pre.length)t+='<h4 class="hpre">Depende de</h4><ul>'+pre.map(k=>'<li>'+byId[k].n+'</li>').join('')+'</ul>';
+if(pos.length)t+='<h4 class="hpos">Alimenta</h4><ul>'+pos.map(k=>'<li>'+byId[k].n+'</li>').join('')+'</ul>';
+if(late.length)t+='<div class="warn">Atenção: esta etapa começa antes de '+late.map(k=>'"'+byId[k].n+'"').join(' e ')+', de que depende. Vale antecipar ao menos uma versão inicial.</div>';
+pop.innerHTML=t;pop.hidden=false;
+const lb=g.querySelector('.lb[data-id="'+id+'"]'),it=g.querySelector('.it[data-id="'+id+'"]');
+const its=[...g.querySelectorAll('.it[data-id="'+id+'"]')],x0=its[0].offsetLeft,x1=its[its.length-1].offsetLeft+its[its.length-1].offsetWidth,pw=pop.offsetWidth,ph=pop.offsetHeight;
+let left=x1+12;if(left+pw>g.clientWidth-8)left=x0-pw-12;
+let topp=Math.min(Math.max(6,lb.offsetTop-24),Math.max(6,g.scrollHeight-ph-6));
+if(left<lb.offsetWidth){left=Math.max(12,Math.min(x0,g.clientWidth-pw-12));topp=lb.offsetTop+lb.offsetHeight+8;if(topp+ph>g.scrollHeight-6)topp=Math.max(6,lb.offsetTop-ph-8)}
+pop.style.left=left+'px';pop.style.top=topp+'px';
+pop.querySelector('.x').addEventListener('click',e=>{e.stopPropagation();clearSel()});}
+g.addEventListener('click',e=>{const el=e.target.closest('[data-id]');if(el){pick(el.dataset.id)}else if(!e.target.closest('.pop')){clearSel()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')clearSel()});
+window.addEventListener('beforeprint',clearSel);
+</script>
+</body>
+</html>
